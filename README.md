@@ -3,7 +3,7 @@
 **BLACKBONE** — модульный настольный аудиовизуализатор на Python. Приложение получает аудиосигнал, анализирует его и отображает в наборе синхронных визуальных модулей. Проект развивается командой **oneless**.
 
 <p align="center">
-  <img src="preview.jpg" alt="BLACKBONE — waveform, spectrogram, spectrum, oscilloscope and player" width="100%">
+  <img src="preview.webp" alt="BLACKBONE — waveform, spectrogram, spectrum, oscilloscope and player" width="100%">
 </p>
 
 <p align="center">
