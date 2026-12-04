@@ -1,3 +1,19 @@
-pyaudiowpatch
-numpy
-pygame
+# Core application
+numpy>=1.26
+pygame-ce>=2.5
+requests>=2.31
+
+# Windows system-audio loopback
+pyaudiowpatch>=0.2.12; platform_system == "Windows"
+
+# Windows media-session integration (optional; install when using Player)
+winrt-runtime>=2.3; platform_system == "Windows"
+winrt-Windows.Foundation>=2.3; platform_system == "Windows"
+winrt-Windows.Foundation.Collections>=2.3; platform_system == "Windows"
+winrt-Windows.Media>=2.3; platform_system == "Windows"
+winrt-Windows.Media.Control>=2.3; platform_system == "Windows"
+winrt-Windows.Storage.Streams>=2.3; platform_system == "Windows"
+
+# Optional integrations: install separately when needed
+# pycaw
+# yandex-music
