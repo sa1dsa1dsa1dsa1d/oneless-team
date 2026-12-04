@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://sa1dsa1dsa1d.github.io/oneless-team/">Сайт и подробная документация</a> ·
-  <a href="https://github.com/sa1dsa1dsa1d/oneless-team">Исходный код</a> ·
+  <a href="https://sa1dsa1dsa1dsa1d.github.io/oneless-team/">Сайт и подробная документация</a> ·
+  <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team">Исходный код</a> ·
   <a href="Blackbone.py">Скачать Blackbone.py</a>
 </p>
 
@@ -96,7 +96,7 @@
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/sa1dsa1dsa1d/oneless-team.git
+git clone https://github.com/sa1dsa1dsa1dsa1d/oneless-team.git
 cd oneless-team
 ```
 
@@ -286,8 +286,8 @@ pyinstaller --noconsole --onefile --name BLACKBONE Blackbone.py
 
 | Роль | Участник |
 |---|---|
-| Тимлид | [sa1d](https://github.com/sa1dsa1dsa1d) |
-| Разработчик / кодер | [sa1d](https://github.com/sa1dsa1dsa1d) |
+| Тимлид | [sa1d](https://github.com/sa1dsa1dsa1dsa1d) |
+| Разработчик / кодер | [sa1d](https://github.com/sa1dsa1dsa1dsa1d) |
 
 ## Лицензия
 
