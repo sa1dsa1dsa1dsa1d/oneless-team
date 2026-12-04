@@ -2029,7 +2029,53 @@ class Likes:
     def has(self, track):
         return any((f.get("title"), f.get("artist")) == track.key for f in self.favorites)
 
-    def toggle(self, track, report):
+    def yandex_connected(self):
+        return bool(read_json(ACCOUNTS_PATH, {}).get("yandex", {}).get("token"))
+
+    def _save_yandex(self, token):
+        accounts = read_json(ACCOUNTS_PATH, {})
+        accounts["yandex"] = {"token": token}
+        write_json(ACCOUNTS_PATH, accounts)
+
+    def yandex_disconnect(self, report):
+        try:
+            self._save_yandex("")
+            report("Яндекс Музыка отключена")
+        except OSError as exc:
+            report(f"Не удалось сохранить: {exc}")
+
+    def yandex_connect(self, report):
+        """Sign in on Yandex's own page with a one-time code (device flow)."""
+        if getattr(self, "connecting", False):
+            report("Вход уже ожидает подтверждения")
+            return
+        self.connecting = True
+
+        def show(code):
+            print(f"Яндекс: {code.verification_url}  код: {code.user_code}")
+            report(f"Введите на странице Яндекса код: {code.user_code}", 120)
+            webbrowser.open(code.verification_url)
+
+        def work():
+            try:
+                from yandex_music import Client
+                client = Client()
+                if not hasattr(client, "device_auth"):
+                    report("Обновите библиотеку: pip install -U yandex-music", 10)
+                    return
+                self._save_yandex(client.device_auth(on_code=show).access_token)
+                report("Яндекс Музыка подключена", 5)
+            except ImportError:
+                report("Сначала: pip install -U yandex-music", 10)
+            except Exception as exc:
+                report(f"Вход не удался: {str(exc)[:90]}", 8)
+            finally:
+                self.connecting = False
+
+        report("Получаю код входа...")
+        threading.Thread(target=work, daemon=True).start()
+
+    def toggle(self, track, report, yandex_all=False):
         """Returns at once; the network part runs in a thread."""
         liked = not self.has(track)
         self.favorites = [f for f in self.favorites if (f.get("title"), f.get("artist")) != track.key]
@@ -2042,7 +2088,10 @@ class Likes:
             report(f"Не удалось сохранить: {exc}")
             return
         remote = {"Spotify": self._spotify, "Яндекс Музыка": self._yandex, "SoundCloud": self._soundcloud}
-        fn = remote.get(track.source)
+        fn, service = remote.get(track.source), track.source
+        # a connected Yandex account also takes likes from players that have no API here
+        if not fn and yandex_all and self.yandex_connected():
+            fn, service = self._yandex, "Яндекс Музыка"
         if not fn:
             report("Лайк сохранён локально" if liked else "Лайк убран")
             return
@@ -2051,10 +2100,10 @@ class Likes:
             try:
                 with self.lock:
                     fn(track.title, track.artist, liked)
-                report(f"{track.source}: {'добавлено' if liked else 'удалено'}")
+                report(f"{service}: {'добавлено' if liked else 'удалено'}")
             except Exception as exc:
                 # request errors may contain URLs; keep the message short
-                report(f"{track.source}: {str(exc)[:90]} (локально сохранено)")
+                report(f"{service}: {str(exc)[:90]} (локально сохранено)")
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -2154,7 +2203,7 @@ class Likes:
     def _yandex(self, title, artist, liked):
         token = read_json(ACCOUNTS_PATH, {}).get("yandex", {}).get("token")
         if not token:
-            raise RuntimeError("впишите token в blackbone_accounts.json")
+            raise RuntimeError("подключите аккаунт в настройках плеера")
         try:
             from yandex_music import Client
         except ImportError:
@@ -2319,6 +2368,7 @@ class Player(Module):
     id, title, weight = "player", "PLAYER", 2.2
     options = [
         opt("lyrics", "Lyrics", [(True, "On"), (False, "Off")]),
+        opt("yandex_all", "Лайки в Яндекс", [(True, "Из всех плееров"), (False, "Только из Яндекса")]),
         opt("offset", "Lyrics offset", [(v, f"{v:+.1f} s") for v in (-1.0, -0.5, 0.0, 0.5, 1.0)], 0.0),
     ]
 
@@ -2327,24 +2377,28 @@ class Player(Module):
         self.media = None
         self.likes = None
         self.volume = None
-        self.message = None
+        self.message, self.message_time = None, 3
         self.hits = []
         self.cover_data, self.cover, self.scaled = None, None, None
         self.scroll = 0
+        # smooth lyrics animation state
+        self.ly_key, self.ly_rows = None, []
+        self.ly_current, self.ly_pos, self.ly_speed = 0, None, 0.0
+        self.ly_glow, self.ly_scaled = [], {}
 
     def start(self, demo):
         self.media = Media(demo)
         self.likes = Likes()
         self.volume = Volume()
 
-    def report(self, text):
-        self.message = text
+    def report(self, text, seconds=3):
+        self.message, self.message_time = text, seconds
 
     def action(self, name, value=None):
         track = self.media.track
         if name == "like":
             if track.title:
-                self.likes.toggle(track, self.report)
+                self.likes.toggle(track, self.report, self.cfg["yandex_all"])
         elif name == "lyrics":
             self.cfg["lyrics"] = not self.cfg["lyrics"]
         elif name in ("volup", "voldown", "volume"):
@@ -2493,7 +2547,7 @@ class Player(Module):
         g.text(self.fit(g, track.source or "BLACKBONE", "s", w), x, area.y, t["dim"], "s")
         body = pygame.Rect(x, area.y + g.px(18), w, area.h - g.px(18))
         if self.cfg["lyrics"] and self.media.lyrics and track.title:
-            self.draw_lyrics(g, body, track)
+            self.draw_lyrics(g, body, track, dt)
             return
         title = track.title or self.media.error or "Нет воспроизведения"
         g.text(self.fit(g, title, "lg", w), x, body.y, t["text"], "lg")
@@ -2536,36 +2590,94 @@ class Player(Module):
             pygame.draw.rect(g.screen, t["text"], (vol.x, vol.y, int(vol.w * level), vol.h))
             self.hits.append((vol.inflate(0, g.px(10)), "volume", (vol.x, vol.w)))
 
-    def draw_lyrics(self, g, area, track):
+    def lyric_surface(self, g, text, font, color, scale):
+        """A line of text at any size between small and big (cached)."""
+        surf = g.render(text, font, color)
+        size = (max(1, round(surf.get_width() * scale)), max(1, round(surf.get_height() * scale)))
+        key = (text, font, tuple(color), size)
+        out = self.ly_scaled.get(key)
+        if out is None:
+            if len(self.ly_scaled) > 600:
+                self.ly_scaled.clear()
+            out = self.ly_scaled[key] = pygame.transform.smoothscale(surf, size)
+        return out
+
+    def draw_lyrics(self, g, area, track, dt):
         t = g.t
         lines = self.media.lyrics
+        font = "lg" if area.h > g.px(90) and area.w > g.px(240) else "b"
+        big = g.fonts[font].get_height()
+        small = min(1.0, g.fonts["ui"].get_height() / big)
+        gap = g.px(4)
+
+        # wrap once per song / size, so rows never reflow while moving
+        key = (track.key, id(lines), font, g.fonts[font], area.w)
+        if key != self.ly_key:
+            self.ly_key = key
+            self.ly_rows = [self.wrap(g, text, font, area.w) or [""] for _, text in lines]
+            self.ly_current, self.ly_pos, self.ly_speed = 0, None, 0.0
+            self.ly_glow = [0.0] * len(lines)
+            self.ly_scaled.clear()
+
         if self.media.synced:
             now = track.now() + self.cfg["offset"]
             current = max(0, sum(1 for at, _ in lines if at <= now) - 1)
+            # the reported position wobbles: do not jump back over a tiny step
+            if current == self.ly_current - 1 and lines[self.ly_current][0] - now < 0.7:
+                current = self.ly_current
         else:
-            current = min(self.scroll, len(lines) - 1)
-        font = "lg" if area.h > g.px(90) and area.w > g.px(240) else "b"
-        height = g.fonts[font].get_height()
+            current = int(clamp(self.scroll, 0, len(lines) - 1))
+        self.ly_current = current
+
+        # emphasis (size and colour) fades from the old line to the new one
+        ease = 1.0 - math.exp(-dt * 10.0)
+        first = self.ly_pos is None
+        for i, value in enumerate(self.ly_glow):
+            goal = 1.0 if i == current else 0.0
+            value = goal if first else value + (goal - value) * ease
+            self.ly_glow[i] = goal if abs(goal - value) < 0.005 else value
+
+        heights, tops, total = [], [], 0.0
+        for rows, glow in zip(self.ly_rows, self.ly_glow):
+            h = len(rows) * big * (small + (1.0 - small) * glow)
+            tops.append(total)
+            heights.append(h)
+            total += h + gap
+
+        # critically damped spring: soft start, soft stop, no overshoot
+        goal = tops[current] + heights[current] / 2
+        if first or abs(goal - self.ly_pos) > area.h * 1.5:  # new song or seek
+            self.ly_pos, self.ly_speed = goal, 0.0
+        else:
+            omega = 11.0
+            offset = self.ly_pos - goal
+            pull = (self.ly_speed + omega * offset) * dt
+            decay = math.exp(-omega * dt)
+            self.ly_speed = (self.ly_speed - omega * pull) * decay
+            self.ly_pos = goal + (offset + pull) * decay
+
         old = g.screen.get_clip()
         g.screen.set_clip(area.clip(old))
-        focus = self.wrap(g, lines[current][1], font, area.w)
-        start = area.y + max(0, int(area.h * 0.45) - len(focus) * height // 2)
-        y = start
-        for row in focus:
-            g.text(row, area.x, y, t["accent"] if self.media.synced else t["text"], font)
-            y += height
-        for _, text in lines[current + 1:current + 8]:
-            for row in self.wrap(g, text, "ui", area.w):
-                g.text(row, area.x, y + g.px(4), t["dim"], "ui")
-                y += g.fonts["ui"].get_height()
-            if y > area.bottom:
-                break
-        y = start
-        for _, text in reversed(lines[max(0, current - 4):current]):
-            for row in reversed(self.wrap(g, text, "ui", area.w)):
-                y -= g.fonts["ui"].get_height()
-                if y >= area.y:
-                    g.text(row, area.x, y - g.px(2), mix(t["bg"], t["dim"], 0.65), "ui")
+        shift = area.y + area.h * 0.45 - self.ly_pos
+        active = t["accent"] if self.media.synced else t["text"]
+        fade = max(1.0, big * 1.2)
+        for i, rows in enumerate(self.ly_rows):
+            y = shift + tops[i]
+            if y > area.bottom or y + heights[i] < area.y:
+                continue
+            glow = self.ly_glow[i]
+            scale = small + (1.0 - small) * glow
+            base = t["dim"] if i > current else mix(t["bg"], t["dim"], 0.65)
+            for row in rows:
+                h = big * scale
+                # rows melt away at the edges instead of being cut off
+                edge = clamp(min(y + h - area.y, area.bottom - y) / fade, 0.0, 1.0)
+                for color, strength in ((base, 1.0 - glow), (active, glow)):
+                    if strength > 0.0 and edge > 0.0:
+                        surf = self.lyric_surface(g, row, font, color, scale)
+                        surf.set_alpha(int(255 * edge * min(1.0, strength * 1.3)))
+                        g.screen.blit(surf, (area.x, round(y)))
+                y += h
         g.screen.set_clip(old)
         self.hits.append((area, "lyrics", None))
 
@@ -2604,7 +2716,7 @@ def scancode_names():
 def default_config():
     return {
         "theme": "violet", "layout": "auto", "motion": "smooth", "fps": 60, "topmost": True, "opacity": 1.0, "scale": None,
-        "device": None, "window": None,
+        "device": None, "window": None, "global_keys": "ctrl+alt",
         "order": [m.id for m in MODULES],
         "visible": {m.id: m.id not in ("vu", "cube") for m in MODULES},
         "weights": {m.id: m.weight for m in MODULES},
@@ -2626,7 +2738,7 @@ def load_config(path=CONFIG_PATH):
     for key, allowed in (("layout", ("auto", "row", "grid2", "grid3")), ("motion", ("smooth", "fast", "off")),
                          ("fps", (30, 60, 90, 120)),
                          ("opacity", (1.0, 0.9, 0.75, 0.6)), ("scale", (None, 1.0, 1.25, 1.5, 2.0)),
-                         ("topmost", (True, False))):
+                         ("topmost", (True, False)), ("global_keys", ("off", "ctrl+alt", "ctrl+shift", "alt+shift"))):
         if key in data and data[key] in allowed:
             cfg[key] = data[key]
     if isinstance(data.get("device"), str):
@@ -2743,6 +2855,70 @@ class WinAPI:
         return bool(self.u.MonitorFromPoint(pt, 0))
 
 
+# ============================================================ GLOBAL HOTKEYS
+GLOBAL_MODS = {"off": "Off", "ctrl+alt": "Ctrl+Alt", "ctrl+shift": "Ctrl+Shift", "alt+shift": "Alt+Shift"}
+MOD_BITS = {"alt": 0x1, "ctrl": 0x2, "shift": 0x4}
+VK_CODES = {**{c: ord(c.upper()) for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
+            **{f"f{i}": 0x6F + i for i in range(1, 13)},
+            "space": 0x20, "pageup": 0x21, "pagedown": 0x22, "end": 0x23, "home": 0x24, "left": 0x25,
+            "up": 0x26, "right": 0x27, "down": 0x28, "insert": 0x2D, "delete": 0x2E, ";": 0xBA, "=": 0xBB,
+            ",": 0xBC, "-": 0xBD, ".": 0xBE, "/": 0xBF, "[": 0xDB, "]": 0xDD, "'": 0xDE}
+
+
+class GlobalKeys:
+    """Player binds that work while a game has focus.
+
+    Uses the standard RegisterHotKey call: no keyboard hook, nothing touches the game."""
+
+    def __init__(self):
+        self.actions, self.errors = queue.Queue(), queue.Queue()
+        self.spec, self.thread, self.stop = None, None, None
+
+    def update(self, mods, binds):
+        """Cheap to call every frame; re-registers only when something changed."""
+        keys = tuple((a, k) for a, k in binds.items() if a.startswith("pl_") and k in VK_CODES)
+        spec = (mods, keys)
+        if spec == self.spec or not IS_WINDOWS:
+            return
+        self.close()
+        self.spec = spec
+        if mods != "off":
+            self.stop = threading.Event()
+            self.thread = threading.Thread(target=self._run, args=(mods, keys, self.stop), daemon=True)
+            self.thread.start()
+
+    def _run(self, mods, keys, stop):
+        from ctypes import wintypes
+        u = ctypes.WinDLL("user32")
+        flags = 0x4000  # MOD_NOREPEAT
+        for name in mods.split("+"):
+            flags |= MOD_BITS[name]
+        registered, busy = {}, []
+        for number, (action, key) in enumerate(keys, 1):
+            if u.RegisterHotKey(None, number, flags, VK_CODES[key]):
+                registered[number] = action
+            else:
+                busy.append(key.upper())
+        if busy:
+            self.errors.put(f"{GLOBAL_MODS[mods]}: заняты другой программой: {' '.join(busy)}")
+        msg = wintypes.MSG()
+        try:
+            while not stop.is_set():
+                while u.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
+                    if msg.message == 0x0312 and msg.wParam in registered:  # WM_HOTKEY
+                        self.actions.put(registered[msg.wParam])
+                stop.wait(0.02)
+        finally:
+            for number in registered:
+                u.UnregisterHotKey(None, number)
+
+    def close(self):
+        if self.thread:
+            self.stop.set()
+            self.thread.join(1.0)
+            self.thread = None
+
+
 # ============================================================ APPLICATION
 TABS = ["VIEW", "AUDIO", "WINDOW", "MODULES", "KEYS", "HELP"]
 HELP = [
@@ -2789,6 +2965,7 @@ class App:
         self.modules = {m.id: m(self.cfg["modules"][m.id]) for m in MODULES}
         self.modules["player"].start(demo)
         self.scancodes = scancode_names()
+        self.hotkeys = GlobalKeys()
         self.waiting_bind = None
         self.running = True
         self.paused = False
@@ -3096,12 +3273,19 @@ class App:
                     on = self.cfg["visible"][cls.id]
                     add(f"Key {self.cfg['binds']['mod_' + cls.id].upper()}", cls.title, lambda s, m=cls.id: self.toggle_module(m), on)
             elif tab == "KEYS":
+                add("Плеер поверх игры", GLOBAL_MODS[self.cfg["global_keys"]],
+                    lambda s: self.cycle("global_keys", list(GLOBAL_MODS), s))
                 for action, label, _ in BINDS:
                     key = self.cfg["binds"][action].upper() or "-"
                     value = "press a key..." if self.waiting_bind == action else key
                     add(label, value, lambda s, a=action: setattr(self, "waiting_bind", a))
         elif panel:
             mod = self.modules[panel]
+            if isinstance(mod, Player):
+                if mod.likes.yandex_connected():
+                    add("Яндекс Музыка", "Отключить", lambda s, m=mod: m.likes.yandex_disconnect(m.report))
+                else:
+                    add("Яндекс Музыка", "Подключить", lambda s, m=mod: m.likes.yandex_connect(m.report))
             for key, label, choices, _ in mod.options:
                 names = dict(choices)
 
@@ -3742,9 +3926,14 @@ class App:
                 self.handle(event)
             self.process_drag()
             self.pump_audio(dt)
+            self.hotkeys.update(self.cfg["global_keys"], self.cfg["binds"])
+            while not self.hotkeys.actions.empty():
+                self.run_action(self.hotkeys.actions.get())
+            if not self.hotkeys.errors.empty():
+                self.toast(self.hotkeys.errors.get(), 6)
             player = self.modules["player"]
             if player.message:
-                self.toast(player.message, 3)
+                self.toast(player.message, player.message_time)
                 player.message = None
             if pygame.display.get_active():
                 self.draw(dt)
@@ -3754,6 +3943,7 @@ class App:
 
     def close(self):
         self.save()
+        self.hotkeys.close()
         self.modules["player"].media.close()
         self.audio.close()
         pygame.quit()
