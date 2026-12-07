@@ -49,9 +49,11 @@ jobs:
             --collect-all pygame `
             --collect-all numpy `
             --collect-all pyaudiowpatch `
-            --hidden-import winrt.windows.media `
-            --hidden-import winrt.windows.media.control `
-            --hidden-import winrt.windows.storage.streams `
+            --collect-all winrt.windows.foundation `
+            --collect-all winrt.windows.foundation.collections `
+            --collect-all winrt.windows.media `
+            --collect-all winrt.windows.media.control `
+            --collect-all winrt.windows.storage.streams `
             app/Blackbone.py
 
       - name: Verify executable
