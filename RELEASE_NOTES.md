@@ -8,17 +8,17 @@
 
 ### What is included
 
-- Python desktop application source: `Blackbone-realese.py`.
+- Python desktop application source: `app/Blackbone.py`.
 - Dependency manifest: `requirements.txt`.
-- Browser-based visual showcase and GitHub Pages site: `index.html`, `script.js`, `style.css`.
-- Preview image: `preview.webp`.
+- Browser-based visual showcase and GitHub Pages site: `site/index.html`, `site/assets/js/script.js`, `site/assets/css/style.css`.
+- Preview image: `site/assets/images/preview.webp`.
 - MIT license: `LICENSE.mit`.
 
 ### Before publishing this release
 
 1. Test on a clean Windows 10/11 machine with the supported Python version.
 2. Install dependencies from `requirements.txt`.
-3. Verify normal startup and `python Blackbone-realese.py --demo`.
+3. Verify normal startup and `python app/Blackbone.py --demo`.
 4. Verify live WASAPI Loopback capture with at least one supported output device.
 5. Check the Player module with a Windows media application that publishes a media session.
 6. If publishing a Windows executable, build it on Windows, test it on a clean machine, and attach only the tested output.
@@ -68,17 +68,17 @@ Create the GitHub Release from that tag and paste the relevant release notes. Do
 
 ### Что входит в релиз
 
-- Исходный код настольного Python-приложения: `Blackbone-realese.py`.
+- Исходный код настольного Python-приложения: `app/Blackbone.py`.
 - Список зависимостей: `requirements.txt`.
-- Браузерная визуальная демонстрация и сайт GitHub Pages: `index.html`, `script.js`, `style.css`.
-- Изображение предпросмотра: `preview.webp`.
+- Браузерная визуальная демонстрация и сайт GitHub Pages: `site/index.html`, `site/assets/js/script.js`, `site/assets/css/style.css`.
+- Изображение предпросмотра: `site/assets/images/preview.webp`.
 - Лицензия MIT: `LICENSE.mit`.
 
 ### Что проверить перед публикацией
 
 1. Проверить приложение на чистой системе Windows 10/11 с поддерживаемой версией Python.
 2. Установить зависимости из `requirements.txt`.
-3. Проверить обычный запуск и команду `python Blackbone-realese.py --demo`.
+3. Проверить обычный запуск и команду `python app/Blackbone.py --demo`.
 4. Проверить захват WASAPI Loopback хотя бы с одним поддерживаемым устройством вывода.
 5. Проверить модуль Player с приложением Windows, которое публикует медиасессию.
 6. Если публикуется EXE, собрать его на Windows, проверить на чистой системе и прикрепить только проверенный файл.

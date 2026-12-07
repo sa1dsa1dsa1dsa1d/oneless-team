@@ -19,7 +19,7 @@
   <strong>Real-time desktop audio visualization for Windows.</strong><br>
   <a href="https://sa1dsa1dsa1d.github.io/oneless-team/">Live demo</a> ·
   <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team/releases">Releases</a> ·
-  <a href="Blackbone-realese.py">Source entry point</a>
+  <a href="app/Blackbone.py">Source entry point</a>
 </p>
 
 **Languages:** English | [Русский](README.ru.md)
@@ -101,13 +101,13 @@ pip install -r requirements.txt
 Start the desktop application:
 
 ```bash
-python Blackbone-realese.py
+python app/Blackbone.py
 ```
 
 Start demo mode without live audio input:
 
 ```bash
-python Blackbone-realese.py --demo
+python app/Blackbone.py --demo
 ```
 
 Demo mode is useful for checking the interface and visualization modules when a suitable loopback device is unavailable.
@@ -153,7 +153,7 @@ Mouse interaction:
 
 ## Configuration and local data
 
-The application stores local data next to the Python script:
+The application stores local data in the `app/` directory next to the Python script:
 
 | File or directory | Purpose |
 |---|---|
@@ -178,7 +178,7 @@ The repository currently contains Python source code, not a prebuilt installer o
 
 ```bash
 pip install pyinstaller
-pyinstaller --noconsole --onefile --name BLACKBONE Blackbone-realese.py
+pyinstaller --noconsole --onefile --name BLACKBONE app/Blackbone.py
 ```
 
 The output is placed in dist/. This is a starting point, not a verified production packaging recipe. WinRT components, resources, and optional integrations may require additional PyInstaller configuration. Build Windows binaries on Windows and test the resulting artifact on a clean Windows environment before distributing it.
@@ -190,7 +190,7 @@ The output is placed in dist/. This is a starting point, not a verified producti
 2. Check that the selected WASAPI Loopback device matches that output.
 3. Confirm that pyaudiowpatch is installed in the active Python environment.
 4. Check whether the source application uses an exclusive audio mode or ASIO path.
-5. Run python Blackbone-realese.py --demo to distinguish capture problems from UI problems.
+5. Run python app/Blackbone.py --demo to distinguish capture problems from UI problems.
 
 **Player metadata is missing**
 - Confirm that the media application publishes a Windows media session.

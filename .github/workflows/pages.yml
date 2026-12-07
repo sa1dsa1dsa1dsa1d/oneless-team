@@ -4,10 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"
-      - "style.css"
-      - "script.js"
-      - "preview.jpg"
+      - "site/**"
+      - "site/assets/css/style.css"
+      - "site/assets/js/script.js"
+      - "site/assets/images/preview.webp"
       - ".nojekyll"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
   deploy:
     environment:
       name: github-pages
