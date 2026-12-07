@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  **A modular desktop audio visualizer built by the oneless team.**<br>
+  <strong>A modular desktop audio visualizer built by the oneless team.</strong><br>
   <a href="https://sa1dsa1dsa1d.github.io/oneless-team/">Live demo</a> ·
   <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team/releases">Releases</a> ·
   <a href="Blackbone-realese.py">Source entry point</a>
