@@ -1,8 +1,8 @@
 """
 BLACKBONE - modular audio visualizer.
 
-Run:           python Blackbone.py
-Demo signal:   python Blackbone.py --demo
+Run:           python app/Blackbone.py
+Demo signal:   python app/Blackbone.py --demo
 Requirements:  pip install pyaudiowpatch pygame-ce numpy requests
   Player:        pip install winrt-runtime winrt-Windows.Foundation winrt-Windows.Foundation.Collections
                  pip install winrt-Windows.Media winrt-Windows.Media.Control winrt-Windows.Storage.Streams
