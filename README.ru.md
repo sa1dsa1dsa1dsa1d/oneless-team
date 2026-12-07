@@ -1,17 +1,25 @@
 # BLACKBONE — Audio Visualizer
 
-[English](README.en.md)
+<!-- README-I18N:START -->
+[English](./README.en.md) | **Русский**
+<!-- README-I18N:END -->
+
+[![CI](https://github.com/sa1dsa1dsa1dsa1d/oneless-team/actions/workflows/ci.yml/badge.svg)](https://github.com/sa1dsa1dsa1dsa1d/oneless-team/actions/workflows/ci.yml)
+[![Лицензия: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.mit)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Платформа](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 
 **BLACKBONE** — модульный настольный аудиовизуализатор на Python. Приложение получает аудиосигнал, анализирует его и отображает в наборе синхронных визуальных модулей. Проект развивается командой **oneless**.
 
 <p align="center">
-  <img src="preview.webp" alt="BLACKBONE — waveform, spectrogram, spectrum, oscilloscope and player" width="100%">
+  <img src="preview.webp" alt="BLACKBONE — предварительный просмотр аудиовизуализатора" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://sa1dsa1dsa1dsa1d.github.io/oneless-team/">Сайт и подробная документация</a> ·
-  <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team">Исходный код</a> ·
-  <a href="Blackbone-realese.py">Скачать Blackbone-realese.py</a>
+  <strong>Настольная визуализация системного звука в реальном времени для Windows.</strong><br>
+  <a href="https://sa1dsa1dsa1d.github.io/oneless-team/">Веб-демо</a> ·
+  <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team/releases">Релизы</a> ·
+  <a href="Blackbone-realese.py">Исходный файл приложения</a>
 </p>
 
 ---
@@ -284,12 +292,22 @@ pyinstaller --noconsole --onefile --name BLACKBONE Blackbone-realese.py
 - В репозитории нет готового установщика и официально подписанного бинарного релиза.
 - Поведение аудиоустройств, задержка и стабильность захвата зависят от драйверов и конфигурации Windows.
 
+## 🤖 Разработка с помощью ИИ (Vibe Coding)
+
+BLACKBONE создаётся с использованием подхода **vibe coding** и AI-инструментов:
+
+- **ChatGPT (GPT-6)** — визуальная концепция, оформление интерфейса и структура документации.
+- **Claude** — AI-помощник по написанию и реализации кода.
+
+ИИ-инструменты используются как часть процесса разработки. Интеграция изменений, решения по проекту и проверка работоспособности остаются ответственностью команды.
+
 ## Команда
 
 | Роль | Участник |
 |---|---|
 | Тимлид | [sa1d](https://github.com/sa1dsa1dsa1dsa1d) |
-| Разработчик / кодер | [sa1d](https://github.com/sa1dsa1dsa1dsa1d) |
+| Разработчик проекта | [sa1d](https://github.com/sa1dsa1dsa1dsa1d) |
+| AI-помощник по коду | Claude |
 
 ## Лицензия
 
