@@ -1,17 +1,25 @@
 # BLACKBONE — Audio Visualizer
 
-[Русский](README.ru.md)
+<!-- README-I18N:START -->
+**English** | [Русский](./README.ru.md)
+<!-- README-I18N:END -->
+
+[![CI](https://github.com/sa1dsa1dsa1dsa1d/oneless-team/actions/workflows/ci.yml/badge.svg)](https://github.com/sa1dsa1dsa1dsa1d/oneless-team/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.mit)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 
 **BLACKBONE** is a modular Python desktop audio visualizer developed by the **oneless** team. It captures system audio, analyzes the signal, and presents it through synchronized visualization modules.
 
 <p align="center">
-  <img src="preview.webp" alt="BLACKBONE audio visualization preview" width="100%">
+  <img src="preview.webp" alt="BLACKBONE audio visualizer preview" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://sa1dsa1dsa1d.github.io/oneless-team/">Live visual demo</a> ·
-  <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team">Source code</a> ·
-  <a href="Blackbone-realese.py">Main Python application</a>
+  <strong>Real-time desktop audio visualization for Windows.</strong><br>
+  <a href="https://sa1dsa1dsa1d.github.io/oneless-team/">Live demo</a> ·
+  <a href="https://github.com/sa1dsa1dsa1dsa1d/oneless-team/releases">Releases</a> ·
+  <a href="Blackbone-realese.py">Source entry point</a>
 </p>
 
 **Languages:** English | [Русский](README.ru.md)
@@ -230,11 +238,21 @@ Do not label an untested build as stable. Never upload account files, OAuth toke
 
 This project is distributed under the MIT License. See [LICENSE.mit](LICENSE.mit).
 
+## AI-assisted development
+
+BLACKBONE is developed with a **vibe-coding / AI-assisted workflow**:
+
+- **ChatGPT (GPT-6)** — visual direction, interface concept, and documentation presentation.
+- **Claude** — AI coding assistant supporting code implementation.
+
+AI tools are part of the development workflow; project decisions, integration, and validation are handled by the project team.
+
 ## Team
 
 | Role | Contributor |
 |---|---|
 | Team lead | [sa1d](https://github.com/sa1dsa1dsa1d) |
-| Developer | [sa1d](https://github.com/sa1dsa1dsa1d) |
+| Project developer | [sa1d](https://github.com/sa1dsa1dsa1d) |
+| AI coding assistant | Claude |
 
 ---
